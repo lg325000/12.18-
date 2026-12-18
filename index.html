@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>湖南科技大学 · 视觉形象识别系统</title>
+<style>
+:root {
+  --navy: #003B90;
+  --navy-deep: #0A2540;
+  --cyan: #00A2E6;
+  --cyan-dark: #0B7DB5;
+  --ink: #12263C;
+  --text: #3C4C60;
+  --muted: #66788C;
+  --line: #E1E7EE;
+  --soft: #F4F7FA;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "STZhongsong", "SimSun", serif;
+  --sans: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+  --mono: Consolas, "SFMono-Regular", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  color: var(--text);
+  background: #fff;
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+img { display: block; }
+button { font-family: inherit; }
+
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 999;
+  background: var(--navy);
+  color: #fff;
+  padding: 10px 18px;
+}
+.skip:focus { left: 12px; top: 12px; }
+
+.container {
+  width: 100%;
+  max-width: 1304px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.view[hidden] { display: none !important; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  background: var(--navy);
+  color: rgba(255, 255, 255, .82);
+  font-size: 12.5px;
+  letter-spacing: .8px;
+}
+.topbar .container {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.topbar .r { color: rgba(255, 255, 255, .62); }
+
+/* ---------- header ---------- */
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 80;
+}
+.site-header .container {
+  height: 78px;
+  display: flex;
+  align-items: center;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-decoration: none;
+  flex: 0 0 auto;
+}
+.brand img { height: 44px; width: auto; }
+.brand .vline { width: 1px; height: 30px; background: #D5DEE8; }
+.brand .bt {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--navy-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.2;
+}
+.brand .bs {
+  font-size: 10.5px;
+  color: var(--muted);
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+.main-nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  height: 78px;
+}
+.main-nav > a, .nav-link {
+  position: relative;
+  height: 78px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: .5px;
+  white-space: nowrap;
+}
+.nav-link { background: none; border: 0; cursor: pointer; }
+.main-nav > a.active, .nav-link.active { color: var(--navy); font-weight: 600; }
+.main-nav > a.active::after, .nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 0;
+  height: 3px;
+  background: var(--cyan);
+}
+.nav-link:hover, .main-nav > a:hover { color: var(--navy); }
+.main-nav .caret {
+  display: inline-block;
+  width: 0; height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  opacity: .55;
+  margin-top: 2px;
+}
+.main-nav .pdf-btn {
+  margin-left: 18px;
+  height: 38px;
+  padding: 0 18px;
+  border: 1px solid var(--navy);
+  background: #fff;
+  color: var(--navy);
+  font-size: 14px;
+  letter-spacing: .8px;
+  cursor: pointer;
+  border-radius: 2px;
+  white-space: nowrap;
+  transition: background .2s, color .2s;
+}
+.main-nav .pdf-btn:hover { background: var(--navy); color: #fff; }
+
+/* dropdown */
+.nav-drop { position: relative; height: 78px; display: flex; align-items: center; }
+.drop-menu {
+  position: absolute;
+  top: 78px;
+  right: -30px;
+  width: 580px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--cyan);
+  box-shadow: 0 26px 54px -20px rgba(10, 37, 64, .3);
+  padding: 24px 28px 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 22px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity .18s, transform .18s, visibility .18s;
+  z-index: 90;
+}
+.nav-drop:hover .drop-menu,
+.nav-drop.open .drop-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.drop-col .g {
+  font-size: 12px;
+  letter-spacing: 1.8px;
+  color: #8A9AAC;
+  margin-bottom: 6px;
+}
+.drop-col a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 8px;
+  margin: 0 -8px;
+  font-size: 14px;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 2px;
+  letter-spacing: .5px;
+}
+.drop-col a .c { font-size: 12px; color: var(--muted); min-width: 26px; letter-spacing: .5px; }
+.drop-col a:hover { background: #EDF5FB; color: var(--navy); }
+.drop-col a.active { background: #EAF4FB; color: var(--navy); font-weight: 600; }
+.drop-col a.active .c { color: var(--cyan-dark); }
+.drop-foot {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 13px;
+  font-size: 13px;
+}
+.drop-foot a { color: var(--navy); text-decoration: none; letter-spacing: .5px; }
+.drop-foot a:hover { border-bottom: 1px solid #B9CCE0; }
+
+/* ---------- hero ---------- */
+.hero {
+  background: var(--soft);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.hero .container {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: 48px;
+  align-items: center;
+  padding: 62px 0 70px;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 2.6px;
+  color: var(--cyan-dark);
+}
+.eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  background: var(--cyan);
+}
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(40px, 4.5vw, 60px);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: 3px;
+  color: var(--navy-deep);
+  margin: 24px 0 10px;
+}
+.hero .en {
+  font-size: 12px;
+  letter-spacing: 2.8px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 26px;
+}
+.hero .rule {
+  width: 46px;
+  height: 3px;
+  background: var(--cyan);
+  margin-bottom: 24px;
+}
+.hero .lead {
+  font-size: 15.5px;
+  line-height: 1.95;
+  color: var(--text);
+  max-width: 540px;
+  margin: 0 0 24px;
+}
+.tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+.tag {
+  font-size: 12.5px;
+  letter-spacing: .6px;
+  color: var(--navy);
+  background: #fff;
+  border: 1px solid #C9D8EA;
+  padding: 6px 12px;
+  border-radius: 2px;
+}
+.tag.solid { background: var(--navy); border-color: var(--navy); color: #fff; }
+.actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 28px;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  border-radius: 2px;
+  border: 0;
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.btn-primary { background: var(--navy); color: #fff; }
+.btn-primary:hover { background: #062f74; }
+.btn-ghost { background: #fff; color: var(--navy); border: 1px solid #B9C8D9; }
+.btn-ghost:hover { border-color: var(--navy); background: #F5F9FD; }
+.btn .arr { font-family: var(--sans); }
+
+.hero-fig { margin: 0; }
+.hero-stage {
+  position: relative;
+  height: 456px;
+}
+.hero-stage .page {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 252px;
+  background: #fff;
+  border: 1px solid #D8E1EA;
+  box-shadow: 0 30px 54px -20px rgba(10, 37, 64, .3);
+}
+.hero-stage .page img { width: 100%; height: auto; }
+.hero-stage .p1 { transform: translate(-50%, -50%) translate(-148px, 8px) rotate(-7deg); z-index: 1; }
+.hero-stage .p2 { transform: translate(-50%, -50%) translate(0, -10px) rotate(1.5deg); z-index: 3; width: 268px; }
+.hero-stage .p3 { transform: translate(-50%, -50%) translate(148px, 10px) rotate(7deg); z-index: 2; }
+.hero-fig figcaption {
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  letter-spacing: .8px;
+  margin-top: 6px;
+}
+
+/* ---------- stats ---------- */
+.stats { background: var(--navy); color: #fff; }
+.stats .container { display: grid; grid-template-columns: repeat(4, 1fr); }
+.stat {
+  padding: 32px 0 32px 36px;
+  border-left: 1px solid rgba(255, 255, 255, .14);
+}
+.stat:first-child { border-left: 0; padding-left: 0; }
+.stat .num {
+  font-family: var(--serif);
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 1px;
+}
+.stat .num small {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  margin-left: 8px;
+  opacity: .82;
+}
+.stat .lbl { margin-top: 11px; font-size: 13px; letter-spacing: 1.2px; color: rgba(255, 255, 255, .72); }
+
+/* ---------- sections ---------- */
+.section { padding: 86px 0; }
+.section.soft { background: var(--soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+#sections { scroll-margin-top: 96px; }
+.sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 48px;
+  margin-bottom: 44px;
+}
+.eyebrow-sm {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+  color: var(--cyan-dark);
+}
+.sec-head h2 {
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--navy-deep);
+  letter-spacing: 2px;
+  margin: 14px 0 0;
+  line-height: 1.3;
+}
+.sec-head .side {
+  margin: 0;
+  max-width: 390px;
+  text-align: right;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+/* ---------- cards ---------- */
+.grid-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+  text-decoration: none;
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.card:hover {
+  border-color: #B9CDE2;
+  box-shadow: 0 18px 36px -24px rgba(10, 37, 64, .4);
+  transform: translateY(-2px);
+}
+.card .thumb {
+  height: 226px;
+  background: #EDF1F5;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.card .thumb img {
+  width: 170px;
+  height: auto;
+  margin-top: 26px;
+  border: 1px solid #DCE3EB;
+  box-shadow: 0 12px 24px -14px rgba(10, 37, 64, .32);
+}
+.card .thumb::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 40px;
+  background: linear-gradient(to bottom, rgba(237, 241, 245, 0), #EDF1F5 88%);
+}
+.card .body { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
+.card .meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.card .code {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--cyan-dark);
+  letter-spacing: 1.5px;
+}
+.card .count { font-size: 12px; color: var(--muted); letter-spacing: .6px; }
+.card h3 {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--navy-deep);
+  letter-spacing: 2px;
+  margin: 0 0 10px;
+  line-height: 1.3;
+}
+.card p { margin: 0 0 18px; font-size: 13px; line-height: 1.8; color: var(--text); flex: 1; }
+.card .more {
+  font-size: 13px;
+  color: var(--navy);
+  letter-spacing: .8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.card .more span { display: inline-block; transition: transform .2s; }
+.card:hover .more span { transform: translateX(4px); }
+
+/* ---------- color section ---------- */
+.color-wrap { display: grid; grid-template-columns: 340px 1fr; gap: 56px; align-items: start; }
+.color-copy h2 {
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--navy-deep);
+  letter-spacing: 2px;
+  margin: 14px 0 16px;
+  line-height: 1.3;
+}
+.color-copy p { margin: 0 0 24px; font-size: 14.5px; line-height: 1.9; color: var(--text); }
+.text-link {
+  font-size: 14px;
+  color: var(--navy);
+  text-decoration: none;
+  letter-spacing: .8px;
+  border-bottom: 1px solid #B9CCE0;
+  padding-bottom: 3px;
+}
+.text-link:hover { border-bottom-color: var(--navy); }
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.swatch {
+  display: block;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+  text-decoration: none;
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.swatch:hover { border-color: #B9CDE2; box-shadow: 0 16px 30px -22px rgba(10, 37, 64, .4); transform: translateY(-2px); }
+.swatch .chip { height: 128px; }
+.swatch .info { padding: 16px 18px 18px; }
+.swatch .nm {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--navy-deep);
+  letter-spacing: 1.5px;
+}
+.swatch .role { font-size: 12px; color: var(--muted); margin: 4px 0 12px; letter-spacing: .5px; }
+.swatch .cl { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; line-height: 1.9; }
+.swatch .cl .k { color: var(--muted); min-width: 40px; font-size: 12px; }
+.swatch .cl .v { font-family: var(--mono); color: var(--ink); letter-spacing: .3px; }
+
+/* ---------- manual section ---------- */
+.manual-wrap { display: grid; grid-template-columns: 1fr 520px; gap: 72px; align-items: start; }
+.manual-left h2 {
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--navy-deep);
+  letter-spacing: 2px;
+  margin: 14px 0 22px;
+}
+.rules { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.rules li { display: flex; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.rules .no {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cyan-dark);
+  letter-spacing: 1px;
+  padding-top: 2px;
+  min-width: 24px;
+}
+.rules p { margin: 0; font-size: 14.5px; line-height: 1.9; color: var(--text); }
+.dl-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--navy);
+  color: #fff;
+  padding: 40px 42px 38px;
+  border-radius: 4px;
+}
+.dl-card .wm {
+  position: absolute;
+  right: -6px;
+  bottom: -78px;
+  font-family: var(--serif);
+  font-size: 260px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(255, 255, 255, .06);
+  pointer-events: none;
+}
+.dl-card .kicker { font-size: 12px; letter-spacing: 2.4px; color: #8FD5F5; font-weight: 600; }
+.dl-card h3 {
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin: 14px 0 12px;
+  line-height: 1.4;
+}
+.dl-card .meta { margin: 0 0 28px; font-size: 13.5px; line-height: 1.9; color: rgba(255, 255, 255, .74); }
+.dl-card .btn-white {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 26px;
+  background: #fff;
+  color: var(--navy);
+  border: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  border-radius: 2px;
+  position: relative;
+}
+.dl-card .btn-white:hover { background: #EAF4FB; }
+.dl-card .note { margin: 16px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, .55); letter-spacing: .5px; position: relative; }
+
+/* ---------- footer ---------- */
+.site-footer { background: #0B2239; color: rgba(255, 255, 255, .72); padding: 56px 0 0; }
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 40px;
+  padding-bottom: 44px;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+.footer-brand img { height: 42px; width: auto; margin-bottom: 18px; }
+.footer-brand p { margin: 0; max-width: 330px; font-size: 13px; line-height: 1.9; color: rgba(255, 255, 255, .6); }
+.footer-col h4 { margin: 4px 0 16px; font-size: 13px; font-weight: 600; letter-spacing: 1.8px; color: #fff; }
+.footer-col a, .footer-col .flink {
+  display: block;
+  padding: 5px 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, .66);
+  text-decoration: none;
+  letter-spacing: .5px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.footer-col a:hover, .footer-col .flink:hover { color: #fff; }
+.copyright {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 0 26px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, .48);
+  letter-spacing: .6px;
+}
+
+/* ---------- detail page ---------- */
+.pagehead {
+  position: relative;
+  overflow: hidden;
+  background: #EDF2F7;
+  border-bottom: 1px solid var(--line);
+}
+.pagehead .watermark {
+  position: absolute;
+  right: 30px;
+  top: -84px;
+  font-family: var(--serif);
+  font-size: 430px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(0, 59, 144, .055);
+  pointer-events: none;
+  letter-spacing: 0;
+}
+.breadcrumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 11px;
+  padding-top: 26px;
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: .5px;
+}
+.breadcrumb a { color: var(--muted); text-decoration: none; }
+.breadcrumb a:hover { color: var(--navy); }
+.breadcrumb .sep { color: #A9B8C9; }
+.breadcrumb .cur { color: var(--navy); font-weight: 600; }
+.pagehead-row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 48px;
+  padding: 28px 0 40px;
+}
+.pagehead .kicker {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  color: var(--cyan-dark);
+}
+.pagehead h1 {
+  font-family: var(--serif);
+  font-size: 50px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 5px;
+  color: var(--navy-deep);
+  margin: 8px 0 16px;
+}
+.pagehead .summary {
+  margin: 0 0 18px;
+  max-width: 680px;
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--text);
+}
+.pagehead .pmeta { font-size: 13px; color: var(--muted); letter-spacing: .8px; }
+.pagehead .pmeta b { color: var(--navy); font-weight: 600; }
+.head-actions { display: flex; gap: 12px; padding-bottom: 6px; flex: 0 0 auto; }
+.head-actions .btn { height: 44px; padding: 0 22px; font-size: 14px; }
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 60px;
+  align-items: start;
+  padding: 46px 0 80px;
+}
+.detail-main { min-width: 0; }
+.side { position: sticky; top: 102px; }
+.side-title {
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2.6px;
+  color: var(--muted);
+}
+.side-group { margin-bottom: 20px; }
+.side-group .g { margin: 0 0 6px; padding-left: 12px; font-size: 12px; letter-spacing: 1.8px; color: #8A9AAC; }
+.side-group a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 12px;
+  border-left: 2px solid transparent;
+  font-size: 14px;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: .6px;
+  transition: background .15s, color .15s;
+}
+.side-group a:hover { background: #F2F7FB; color: var(--navy); }
+.side-group a .c { min-width: 28px; font-size: 12px; color: var(--muted); letter-spacing: .5px; }
+.side-group a.active {
+  background: #EAF4FB;
+  border-left-color: var(--cyan);
+  color: var(--navy);
+  font-weight: 600;
+}
+.side-group a.active .c { color: var(--cyan-dark); }
+.side-dl { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; }
+.side-dl .sidelink {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--navy);
+  font-size: 13px;
+  letter-spacing: .5px;
+  cursor: pointer;
+}
+.side-dl .sidelink:hover { border-bottom: 1px solid #B9CCE0; }
+
+.toc-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  margin-bottom: 30px;
+  border-bottom: 1px solid var(--line);
+}
+.toc-bar .lbl { margin-right: 8px; font-size: 12.5px; letter-spacing: 1.8px; color: var(--muted); }
+.toc-chip {
+  padding: 7px 15px;
+  border: 1px solid #D7E0EA;
+  border-radius: 2px;
+  background: #fff;
+  font-size: 13.5px;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: .6px;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.toc-chip:hover { border-color: var(--navy); color: var(--navy); }
+.toc-chip.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+.demo-note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 40px;
+  padding: 14px 20px;
+  border: 1px dashed #C6D3E1;
+  border-radius: 3px;
+  background: #FAFCFE;
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: .4px;
+  line-height: 1.8;
+}
+.demo-note b { color: var(--navy); font-weight: 600; letter-spacing: .8px; white-space: nowrap; }
+
+.spec-block {
+  padding-bottom: 46px;
+  margin-bottom: 46px;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 100px;
+}
+.spec-block:last-of-type { border-bottom: 0; }
+.spec-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.spec-head .no {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--cyan-dark);
+}
+.spec-head h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 29px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  color: var(--navy-deep);
+  line-height: 1.35;
+}
+.spec-head .src {
+  margin-left: auto;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  letter-spacing: .6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.spec-head .src:hover { color: var(--navy); border-bottom: 1px solid #B9CCE0; }
+.spec-lead { margin: 14px 0 20px; max-width: 840px; font-size: 15px; line-height: 1.95; color: var(--text); }
+.meta-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 0 0 18px; }
+.pill {
+  padding: 3px 10px;
+  border-radius: 2px;
+  background: #EAF4FB;
+  color: var(--navy);
+  font-size: 12px;
+  letter-spacing: .6px;
+}
+.pill-warn { background: #FDECEC; color: #B42318; }
+.meta-row .m { font-size: 12.5px; color: var(--muted); letter-spacing: .5px; }
+
+/* page figure */
+.page-fig { margin: 0; }
+.fig-btn {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #EDF1F5;
+  cursor: zoom-in;
+  overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+}
+.fig-btn:hover { border-color: #B9CDE2; box-shadow: 0 18px 36px -26px rgba(10, 37, 64, .45); }
+.fig-btn img { width: 100%; height: auto; display: block; }
+.zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 5px 11px;
+  background: rgba(10, 37, 64, .78);
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: .8px;
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+}
+.fig-btn:hover .zoom, .fig-btn:focus-visible .zoom { opacity: 1; }
+.page-fig figcaption { margin-top: 10px; font-size: 12.5px; color: var(--muted); letter-spacing: .4px; }
+.fig-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.fig-pair figure { margin: 0; min-width: 0; }
+.fig-pair .fig-btn { max-width: none; }
+.fig-pair figcaption { margin-top: 10px; font-size: 12.5px; color: var(--muted); letter-spacing: .4px; }
+
+/* A-4 color cards */
+.color-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.ccard { background: #fff; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.ccard .chip { position: relative; height: 172px; }
+.ccard .chip .idx {
+  position: absolute;
+  left: 22px;
+  top: 18px;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.ccard .chip .idx.on-dark { color: rgba(255, 255, 255, .92); }
+.ccard .chip .idx.on-light { color: rgba(8, 32, 66, .72); }
+.ccard .cbody { padding: 20px 22px 20px; }
+.cname-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cname {
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--navy-deep);
+}
+.crole { padding: 4px 10px; background: #EAF4FB; border-radius: 2px; font-size: 12px; color: var(--navy); letter-spacing: .6px; }
+.cvals { margin-top: 14px; border-top: 1px solid var(--line); }
+.crow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid #EEF2F6;
+}
+.crow:last-child { border-bottom: 0; padding-bottom: 2px; }
+.crow .k { width: 56px; font-size: 12px; letter-spacing: 1.2px; color: var(--muted); }
+.crow .v { font-family: var(--mono); font-size: 14.5px; letter-spacing: .5px; color: var(--ink); }
+.crow .copy {
+  margin-left: auto;
+  padding: 3px 11px;
+  border: 1px solid #D7E0EA;
+  border-radius: 2px;
+  background: #fff;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: .6px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.crow .copy:hover { border-color: var(--navy); color: var(--navy); background: #F5F9FD; }
+.footnote { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); letter-spacing: .3px; line-height: 1.8; }
+
+.aux-primary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.aux { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.aux .stack { flex: 0 0 128px; display: flex; flex-direction: column; }
+.aux .stack div {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding-left: 16px;
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  min-height: 62px;
+}
+.aux .tbody { padding: 18px 20px; }
+.aux .tbody .nm {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--navy-deep);
+  margin-bottom: 4px;
+}
+.aux .tbody .role { font-size: 12.5px; line-height: 1.75; color: var(--muted); margin: 0 0 10px; }
+.aux .tbody .cmyk { font-family: var(--mono); font-size: 13px; letter-spacing: .5px; color: var(--ink); }
+
+.sub-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 30px 0 14px;
+}
+.sub-title span:first-child { font-size: 14.5px; font-weight: 600; color: var(--navy-deep); letter-spacing: 1px; }
+.sub-title span:last-child { font-size: 12.5px; color: var(--muted); letter-spacing: .5px; }
+.aux-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.aux-chip { background: #fff; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+.aux-chip .c { height: 54px; }
+.aux-chip .t {
+  padding: 8px 10px 9px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text);
+  letter-spacing: .2px;
+}
+
+/* A-7 grouped grid */
+.a7-group { margin-bottom: 44px; }
+.group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 100px;
+}
+.group-head .gh-idx {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--cyan-dark);
+}
+.group-head h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--navy-deep);
+  line-height: 1.4;
+}
+.group-head .gh-meta { margin-left: auto; font-size: 12.5px; color: var(--muted); letter-spacing: .5px; }
+.a7-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.a7-card {
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+  scroll-margin-top: 100px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.a7-card:hover { border-color: #B9CDE2; box-shadow: 0 16px 30px -24px rgba(10, 37, 64, .42); }
+.a7-card .fig-btn { max-width: none; border: 0; border-radius: 0; }
+.a7-card figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 11px 14px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--text);
+  letter-spacing: .4px;
+  line-height: 1.6;
+}
+.a7-card figcaption b {
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cyan-dark);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 46px; }
+.pager a {
+  display: block;
+  padding: 20px 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  text-decoration: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.pager a:hover { border-color: #B9CDE2; box-shadow: 0 16px 30px -24px rgba(10, 37, 64, .4); }
+.pager a.next { text-align: right; }
+.pager .t { margin-bottom: 6px; font-size: 12px; letter-spacing: 1.8px; color: var(--muted); }
+.pager .n {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--navy-deep);
+}
+
+/* ---------- overlays ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(6, 20, 38, .9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px 20px;
+}
+.lightbox[hidden] { display: none !important; }
+.lightbox img {
+  max-width: min(1100px, 94vw);
+  max-height: 82vh;
+  width: auto;
+  height: auto;
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+}
+.lb-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: .8px;
+  text-align: center;
+}
+.lb-close {
+  position: absolute;
+  top: 16px;
+  right: 22px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .4);
+  background: transparent;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.lb-close:hover { background: rgba(255, 255, 255, .14); }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  background: rgba(6, 20, 38, .62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.modal[hidden] { display: none !important; }
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  background: #fff;
+  border-radius: 4px;
+  padding: 32px 34px 28px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .38);
+}
+.modal-card .m-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 50%;
+}
+.modal-card .m-close:hover { background: var(--soft); color: var(--navy); }
+.modal-card .kicker { font-size: 12px; font-weight: 600; letter-spacing: 2.2px; color: var(--cyan-dark); }
+.modal-card h3 {
+  margin: 10px 0 6px;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--navy-deep);
+}
+.modal-card .sub { margin: 0 0 18px; font-size: 13px; color: var(--muted); line-height: 1.8; }
+.modal-card .path {
+  margin: 0;
+  padding: 12px 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--ink);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  word-break: break-all;
+}
+.modal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.modal-actions .btn { height: 42px; padding: 0 18px; font-size: 14px; }
+.modal-card .tip { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.8; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 36px;
+  z-index: 300;
+  background: rgba(10, 37, 64, .95);
+  color: #fff;
+  font-size: 13.5px;
+  letter-spacing: .6px;
+  padding: 11px 22px;
+  border-radius: 3px;
+  opacity: 0;
+  transform: translate(-50%, 14px);
+  pointer-events: none;
+  transition: opacity .24s, transform .24s;
+  max-width: 86vw;
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1120px) {
+  .hero .container { gap: 28px; }
+  .grid-cards { grid-template-columns: repeat(2, 1fr); }
+  .swatches { grid-template-columns: repeat(2, 1fr); }
+  .manual-wrap { grid-template-columns: 1fr 440px; gap: 44px; }
+  .detail-layout { gap: 40px; }
+  .a7-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1000px) {
+  .hero .container { grid-template-columns: 1fr; padding: 48px 0 54px; }
+  .hero .lead { max-width: none; }
+  .hero-fig { max-width: 560px; margin: 8px auto 0; }
+  .color-wrap { grid-template-columns: 1fr; gap: 32px; }
+  .manual-wrap { grid-template-columns: 1fr; gap: 36px; }
+  .sec-head { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .sec-head .side { text-align: left; max-width: none; }
+  .detail-layout { grid-template-columns: 1fr; gap: 26px; padding: 30px 0 64px; }
+  .side {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 6px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .side-title, .side-group .g, .side-dl { display: none; }
+  .side-group { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+  .side-group a {
+    border: 1px solid #D7E0EA;
+    border-left: 1px solid #D7E0EA;
+    border-radius: 2px;
+    padding: 6px 12px;
+    font-size: 13px;
+    background: #fff;
+  }
+  .side-group a.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .side-group a.active .c { color: rgba(255, 255, 255, .8); }
+}
+
+@media (max-width: 820px) {
+  .container { padding: 0 20px; }
+  .brand .vline, .brand > div { display: none; }
+  .main-nav > a, .nav-link { padding: 0 12px; font-size: 14px; }
+  .main-nav > a.active::after, .nav-link.active::after { left: 12px; right: 12px; }
+  .main-nav .pdf-btn { margin-left: 6px; padding: 0 12px; font-size: 13px; }
+  .drop-menu { position: fixed; left: 14px; right: 14px; top: 78px; width: auto; grid-template-columns: 1fr 1fr; padding: 20px 20px 14px; }
+  .stats .container { grid-template-columns: repeat(2, 1fr); }
+  .stat { padding: 24px 0 24px 22px; }
+  .stat:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .section { padding: 56px 0; }
+  .sec-head h2 { font-size: 28px; }
+  .pagehead-row { flex-direction: column; align-items: flex-start; gap: 20px; padding: 22px 0 30px; }
+  .pagehead h1 { font-size: 38px; letter-spacing: 3px; }
+  .pagehead .watermark { font-size: 240px; top: -40px; right: 8px; }
+  .spec-head h2 { font-size: 24px; letter-spacing: 1.5px; }
+  .spec-head .src { margin-left: 0; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px 24px; }
+  .footer-brand { grid-column: 1 / -1; }
+  .topbar .r { display: none; }
+}
+
+@media (max-width: 640px) {
+  .grid-cards { grid-template-columns: 1fr; }
+  .swatches { grid-template-columns: 1fr 1fr; }
+  .aux-grid { grid-template-columns: repeat(3, 1fr); }
+  .color-cards, .aux-primary, .fig-pair, .pager, .a7-grid { grid-template-columns: 1fr; }
+  .hero-stage { height: 360px; transform: scale(.82); transform-origin: center top; }
+  .hero-fig { margin-top: -30px; }
+  .hero h1 { letter-spacing: 2px; }
+  .drop-menu { grid-template-columns: 1fr; max-height: 76vh; overflow-y: auto; }
+  .modal-card { padding: 26px 22px 22px; }
+  .demo-note { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .copyright { flex-direction: column; gap: 4px; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 0 14px; }
+  .brand { gap: 8px; }
+  .brand img { height: 30px; }
+  .main-nav > a, .nav-link { padding: 0 7px; font-size: 13px; }
+  .main-nav > a.active::after, .nav-link.active::after { left: 7px; right: 7px; }
+  .main-nav .pdf-btn { margin-left: 2px; padding: 0 8px; font-size: 12px; letter-spacing: 0; }
+  .drop-col a { margin: 0; }
+  .hero-stage { height: 320px; transform: scale(.72); }
+  .hero-fig { margin-top: -58px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">跳到正文</a>
+
+<div class="topbar">
+  <div class="container">
+    <span>湖南科技大学 · 视觉形象识别系统</span>
+    <span class="r">基础部分 A ｜ 对外版 2019-5-6</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="#/" aria-label="湖南科技大学视觉形象识别系统 · 返回首页">
+      <img src="assets/img/logo.png" alt="湖南科技大学校徽与中英文校名">
+      <span class="vline"></span>
+      <div>
+        <div class="bt">视觉形象识别系统</div>
+        <div class="bs">Visual Identity System</div>
+      </div>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="#/" id="navHome" class="active">首页</a>
+      <div class="nav-drop" id="navDrop">
+        <button type="button" class="nav-link" id="dropBtn" aria-haspopup="true" aria-expanded="false">基础规范 <span class="caret"></span></button>
+        <div class="drop-menu" id="dropMenu" role="menu" aria-label="基础规范分区">
+          <div class="drop-col">
+            <div class="g">标志系统</div>
+            <a href="#/a1" data-sec="a1"><span class="c">A-1</span>标志</a>
+            <a href="#/a2" data-sec="a2"><span class="c">A-2</span>校徽</a>
+            <a href="#/a3" data-sec="a3"><span class="c">A-3</span>标准字</a>
+          </div>
+          <div class="drop-col">
+            <div class="g">视觉要素</div>
+            <a href="#/a4" data-sec="a4"><span class="c">A-4</span>标准色</a>
+            <a href="#/a5" data-sec="a5"><span class="c">A-5</span>辅助图形</a>
+            <a href="#/a6" data-sec="a6"><span class="c">A-6</span>专用字体</a>
+          </div>
+          <div class="drop-col">
+            <div class="g">组合规范</div>
+            <a href="#/a7" data-sec="a7"><span class="c">A-7</span>组合方式</a>
+            <a href="#/a8" data-sec="a8"><span class="c">A-8</span>禁用组合</a>
+          </div>
+          <div class="drop-foot">
+            <a href="#/sections">在首页查看八大分区导览 →</a>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="pdf-btn" data-pdf>手册下载 PDF</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ================= HOME VIEW ================= -->
+  <div class="view" id="view-home">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-copy">
+          <span class="eyebrow">湖南科技大学 ｜ 基础部分 A</span>
+          <h1>视觉形象识别系统<br>管理手册</h1>
+          <div class="en">Visual Identity System Management Manual</div>
+          <div class="rule"></div>
+          <p class="lead">为统一学校视觉形象，规范标志、校徽、标准字、标准色、辅助图形、专用字体、组合方式与禁用组合的使用，特制定本手册。本页为基础部分总览，点击任一分区即可进入对应的规范详情页。</p>
+          <div class="tags">
+            <span class="tag solid">基础部分 A</span>
+            <span class="tag">2019-5-6 对外版</span>
+            <span class="tag">8 个规范分区</span>
+            <span class="tag">57 个规范条目</span>
+          </div>
+          <div class="actions">
+            <a href="#/sections" class="btn btn-primary">浏览八大规范分区 <span class="arr">↓</span></a>
+            <button type="button" class="btn btn-ghost" data-pdf>下载原版手册</button>
+          </div>
+        </div>
+
+        <figure class="hero-fig">
+          <div class="hero-stage">
+            <div class="page p1"><img src="assets/img/pages/p12.jpg" alt="手册内页：A-1 标志"></div>
+            <div class="page p2"><img src="assets/img/cover.jpg" alt="手册封面"></div>
+            <div class="page p3"><img src="assets/img/pages/p34.jpg" alt="手册内页：A-4 标准色"></div>
+          </div>
+          <figcaption>《视觉形象识别系统管理手册》封面与内页</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="container">
+        <div class="stat">
+          <div class="num">A</div>
+          <div class="lbl">基础部分 ｜ 手册第一部分</div>
+        </div>
+        <div class="stat">
+          <div class="num">8 <small>个</small></div>
+          <div class="lbl">规范分区 ｜ A-1 至 A-8</div>
+        </div>
+        <div class="stat">
+          <div class="num">57 <small>条</small></div>
+          <div class="lbl">规范条目 ｜ 逐条对应手册编号</div>
+        </div>
+        <div class="stat">
+          <div class="num">79 <small>页</small></div>
+          <div class="lbl">手册印刷页数 ｜ 2019 对外版</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sections">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow-sm">CONTENTS · 规范目录</span>
+            <h2>基础部分 A：八大规范分区</h2>
+          </div>
+          <p class="side">点击任一分区进入对应规范详情页；页内按手册原有编号逐条展开，并附手册原页对照。</p>
+        </div>
+
+        <div class="grid-cards">
+          <a class="card" href="#/a1">
+            <div class="thumb"><img src="assets/img/pages/p12.jpg" alt="A-1 标志 手册内页"></div>
+            <div class="body">
+              <div class="meta"><span class="code">A-1</span><span class="count">5 个条目</span></div>
+              <h3>标志</h3>
+              <p>标志及释义、墨稿及反白稿、方格制图与标准化制图。</p>
+              <span class="more">查看规范 <span>→</span></span>
+            </div>
+          </a>
+
+          <a class="card" href="#/a2">
+            <div class="thumb"><img src="assets/img/pages/p18.jpg" alt="A-2 校徽 手册内页"></div>
+            <div class="body">
+              <div class="meta"><span class="code">A-2</span><span class="count">4 个条目</span></div>
+              <h3>校徽</h3>
+              <p>学校校徽、校徽制图规范、校徽墨稿及反白稿。</p>
+              <span class="more">查看规范 <span>→</span></span>
+            </div>
+          </a>
+
+          <a class="card" href="#/a3">
+            <div class="thumb"><img src="assets/img/pages/p24.jpg" alt="A-3 标准字 手册内页"></div>
+            <div class="body">
+              <div class="meta"><span class="code">A-3</span><span class="count">8 个条目</span></div>
+              <h3>标准字</h3>
+              <p>校名中文、英文标准字的方格制图、墨稿反白与校训释义。</p>
+              <span class="more">查看规范 <span>→</span></span>
+            </div>
+          </a>
+
+          <a class="card" href="#/a4">
+            <div class="thumb"><img src="assets/img/pages/p34.jpg" alt="A-4 标准色 手册内页"></div>
+            <div class="body">
+              <div class="meta"><span class="code">A-4</span><span class="count">7 个条目</span></div>
+              <h3>标准色</h3>
+              <p>学校标准色、辅助色、标准色阶、明度规范与色彩搭配。</p>
+              <span class="more">查看规范 <span>→</span></span>
+            </div>
+          </a>
+
+          <a class="card" href="#/a5">
+            <div class="thumb"><img src="assets/img/pages/p42.jpg" alt="A-5 辅助图形 手册内页"></div>
+            <div class="body">
+              <div class="meta"><span class="code">A-5</span><span class="count">5 个条目</span></div>
+              <h3>辅助图形</h3>
+              <p>图饰辅助图形、线饰辅助图形、变化应用与连续图形。</p>
+              <span class="more">查看规范 <span>→</span></span>
+            </div>
+          </a>
+
+          <a class="card" href="#/a6">
+            <div class="thumb"><img src="assets/img/pages/p48.jpg" alt="A-6 专用字体 手册内页"></div>
+            <div class="body">
+              <div class="meta"><span class="code">A-6</span><span class="count">2 个条目</span></div>
+              <h3>专用字体</h3>
+              <p>中文专用字体与英文专用字体的字样及使用规范。</p>
+              <span class="more">查看规范 <span>→</span></span>
+            </div>
+          </a>
+
+          <a class="card" href="#/a7">
+            <div class="thumb"><img src="assets/img/pages/p52.jpg" alt="A-7 组合方式 手册内页"></div>
+            <div class="body">
+              <div class="meta"><span class="code">A-7</span><span class="count">22 个条目 · 8 组</span></div>
+              <h3>组合方式</h3>
+              <p>中英文标准组合、标志与校名、学院名称、辅助图形与通讯信息。</p>
+              <span class="more">查看规范 <span>→</span></span>
+            </div>
+          </a>
+
+          <a class="card" href="#/a8">
+            <div class="thumb"><img src="assets/img/pages/p76.jpg" alt="A-8 禁用组合 手册内页"></div>
+            <div class="body">
+              <div class="meta"><span class="code">A-8</span><span class="count">4 页禁例</span></div>
+              <h3>禁用组合</h3>
+              <p>标志、校徽与标准字组合的错误用法示例及说明。</p>
+              <span class="more">查看规范 <span>→</span></span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section soft">
+      <div class="container">
+        <div class="color-wrap">
+          <div class="color-copy">
+            <span class="eyebrow-sm">COLOR · 标准色速览</span>
+            <h2>天蓝色与深蓝色</h2>
+            <p>学校以天蓝色、深蓝色为标准色，辅以橙、红为主体辅助色。下表仅列色值与主要用途，完整色阶、明度规范与搭配专用表见 A-4 详情页。</p>
+            <a href="#/a4" class="text-link">查看 A-4 标准色规范 →</a>
+          </div>
+          <div class="swatches">
+            <a class="swatch" href="#/a4" aria-label="查看 A-4 标准色规范：天蓝色">
+              <div class="chip" style="background:#00A2E6"></div>
+              <div class="info">
+                <div class="nm">天蓝色</div>
+                <div class="role">标准色 ｜ 主要用于标志</div>
+                <div class="cl"><span class="k">HEX</span><span class="v">#00A2E6</span></div>
+                <div class="cl"><span class="k">RGB</span><span class="v">0 162 230</span></div>
+                <div class="cl"><span class="k">CMYK</span><span class="v">90 5 0 0</span></div>
+              </div>
+            </a>
+            <a class="swatch" href="#/a4" aria-label="查看 A-4 标准色规范：深蓝色">
+              <div class="chip" style="background:#003B90"></div>
+              <div class="info">
+                <div class="nm">深蓝色</div>
+                <div class="role">标准色 ｜ 用于标准字及环境色</div>
+                <div class="cl"><span class="k">HEX</span><span class="v">#003B90</span></div>
+                <div class="cl"><span class="k">RGB</span><span class="v">0 59 144</span></div>
+                <div class="cl"><span class="k">CMYK</span><span class="v">100 80 0 10</span></div>
+              </div>
+            </a>
+            <a class="swatch" href="#/a4" aria-label="查看 A-4 标准色规范：橙色">
+              <div class="chip" style="background:#F6AD3C"></div>
+              <div class="info">
+                <div class="nm">橙色</div>
+                <div class="role">主体辅助色 ｜ 明亮、热情、跳跃</div>
+                <div class="cl"><span class="k">CMYK</span><span class="v">0 40 80 0</span></div>
+                <div class="cl"><span class="k">色阶</span><span class="v">100% / 50%</span></div>
+              </div>
+            </a>
+            <a class="swatch" href="#/a4" aria-label="查看 A-4 标准色规范：红色">
+              <div class="chip" style="background:#B60005"></div>
+              <div class="info">
+                <div class="nm">红色</div>
+                <div class="role">主体辅助色 ｜ 用于各类传播媒介</div>
+                <div class="cl"><span class="k">CMYK</span><span class="v">0 100 100 30</span></div>
+                <div class="cl"><span class="k">色阶</span><span class="v">100% / 50%</span></div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="manual-wrap">
+          <div class="manual-left">
+            <span class="eyebrow-sm">MANUAL · 手册说明</span>
+            <h2>使用说明</h2>
+            <ul class="rules">
+              <li>
+                <span class="no">01</span>
+                <p>本站内容为《视觉形象识别系统管理手册》基础部分 A，出版版本为 2019-5-6 对外版；应用部分不在本站范围内。</p>
+              </li>
+              <li>
+                <span class="no">02</span>
+                <p>制作时请严格按照手册提供的标准制图绘制；标志、校徽与标准字的标准组合，其位置、距离、比例均不得随意更改。</p>
+              </li>
+              <li>
+                <span class="no">03</span>
+                <p>色彩运用变化复杂，在具体应用时如需色彩增减，必须通过学校形象建设委员会审查方可执行。</p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="dl-card">
+            <div class="wm">A</div>
+            <span class="kicker">DOWNLOAD · 原版手册</span>
+            <h3>视觉形象识别系统管理手册</h3>
+            <p class="meta">对外版 2019-5-6 ｜ 基础部分 A ｜ 扫描版 PDF，共 40 个跨页（印刷页 1–79）</p>
+            <button type="button" class="btn-white" data-pdf>下载原版手册 PDF <span>↓</span></button>
+            <p class="note">文件约 14.1 MB ｜ 建议在桌面端查阅与打印</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= DETAIL VIEW (rendered by JS) ================= -->
+  <div class="view" id="view-detail" hidden></div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="assets/img/logo-white.png" alt="湖南科技大学">
+        <p>湖南科技大学视觉形象识别系统（VIS）基础部分在线规范，依据《视觉形象识别系统管理手册（对外版）2019-5-6》编制。</p>
+      </div>
+      <div class="footer-col">
+        <h4>标志系统</h4>
+        <a href="#/a1">A-1 标志</a>
+        <a href="#/a2">A-2 校徽</a>
+        <a href="#/a3">A-3 标准字</a>
+      </div>
+      <div class="footer-col">
+        <h4>视觉要素</h4>
+        <a href="#/a4">A-4 标准色</a>
+        <a href="#/a5">A-5 辅助图形</a>
+        <a href="#/a6">A-6 专用字体</a>
+      </div>
+      <div class="footer-col">
+        <h4>组合规范</h4>
+        <a href="#/a7">A-7 组合方式</a>
+        <a href="#/a8">A-8 禁用组合</a>
+        <button type="button" class="flink" data-pdf>手册下载 PDF</button>
+      </div>
+    </div>
+    <div class="copyright">
+      <span>© 湖南科技大学 ｜ 视觉形象识别系统</span>
+      <span>手册版本：对外版 2019-5-6（2022-11-4 修订）</span>
+    </div>
+  </div>
+</footer>
+
+<!-- lightbox -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="手册原页大图">
+  <button type="button" class="lb-close" data-lb-close aria-label="关闭大图">✕</button>
+  <img id="lbImg" src="" alt="">
+  <div class="lb-bar"><span id="lbCap"></span><span>｜</span><span>点空白处或按 Esc 关闭</span></div>
+</div>
+
+<!-- pdf modal -->
+<div class="modal" id="pdfModal" hidden role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+  <div class="modal-card">
+    <button type="button" class="m-close" data-m-close aria-label="关闭">✕</button>
+    <div class="kicker">MANUAL · 原版手册</div>
+    <h3 id="pdfModalTitle">视觉形象识别系统管理手册</h3>
+    <p class="sub">对外版 2019-5-6 ｜ 基础部分 A ｜ 约 14.1 MB。<br>原版 PDF 存放在本地项目素材目录中，复制路径后即可在资源管理器中打开。</p>
+    <p class="path" id="pdfPath"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="copyPdfBtn">复制文件路径</button>
+      <button type="button" class="btn btn-ghost" id="openPdfBtn">在新窗口尝试打开</button>
+    </div>
+    <p class="tip">说明：若本站后续与 PDF 一同部署到网站目录，此处将改为直接下载链接。</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var IMG = 'assets/img/pages/';
+  var PDF_PATH = 'F:\\“湖南科技大学VI手册定稿2022-11-4Q”文件夹\\常用\\湖南科技大学VI手册定稿(对外版)2019-5-6.pdf';
+  var PDF_URL = 'file:///' + encodeURI(PDF_PATH.replace(/\\/g, '/'));
+
+  /* ---------------- data ---------------- */
+
+  var SECTIONS = [
+    {
+      id: 'a1', code: 'A-1', name: '标志', group: '标志系统',
+      summary: '标志是学校视觉形象识别系统的核心要素。本分区规定标志及释义、标志墨稿及反白稿、标志方格制图与标志标准化制图，是后续各分区制图与实际应用的基础依据。',
+      count: 5, printRange: '12–17', pdfRange: '7–9',
+      groups: [{ items: [
+        { id: 'a1-1', code: 'A1-1', name: '标志及释义', nav: '释义', print: 12, type: '释义',
+          lead: '湖南科技大学校徽标志为象征“科技之峰”“以人为本”的图案。该标志以“Technology”的第一个字母“T”字和汉字中的“人”字为设计元素，以三角形构图，巧妙地构成了稳定的“山峰”造型，简洁明快、稳重大方。同时，象征“科技之峰”“以人为本”的图形，辅以叠影，动静相生，催人奋进，给人以强烈的视觉冲击力，充分体现了学校“唯实惟新，至诚致志”的办学理念。重叠的峰峦，连绵不断、由近及远，形象地表现出学校深厚的文化传统和学科林立、实力雄厚、与时俱进的发展状态；相聚的人群，稳健有力、跨步向前，生动地展现出学校几代科大人的不懈追求和以诚相待、聚精会神、全力以赴的精神风貌。<br>标准色采用天蓝，代表科技、创新、和谐与希望，喻示了学校具有无限广阔的未来。' },
+        { id: 'a1-2', code: 'A1-2', name: '标志墨稿及反白稿', nav: '墨稿反白', print: 13, type: '墨稿 / 反白' },
+        { id: 'a1-3', code: 'A1-3', name: '标志方格制图', nav: '方格制图', print: 14, type: '标准制图' },
+        { id: 'a1-4-1', code: 'A1-4-1', name: '标志标准化制图', nav: '标准化制图', print: 15, type: '标准制图' },
+        { id: 'a1-4-2', code: 'A1-4-2', name: '标志标准化制图', nav: '标准化制图', print: 16, type: '标准制图' }
+      ] }]
+    },
+    {
+      id: 'a2', code: 'A-2', name: '校徽', group: '标志系统',
+      summary: '校徽以标志形象为中心、采用圆形构成，将标志、中英文名称与标准色彩等主体形象元素结合在一起。本分区规定学校校徽、校徽制图规范、校徽墨稿及反白稿。',
+      count: 4, printRange: '18–21', pdfRange: '10–11',
+      groups: [{ items: [
+        { id: 'a2-1', code: 'A2-1', name: '学校校徽', nav: '学校校徽', print: 18, type: '释义',
+          lead: '湖南科技大学校徽是以标志形象为中心，采用圆形构成，整体上呈现出外圆内方的特点，有效地将标志、中英文名称以及标准色彩等主体形象元素结合在一起，具有视觉和内容的统一性，是学校形象在总体传播过程中的主要媒介，应用广泛，意义深远。<br>将校徽纳入本形象管理手册的基础要素当中，运用时必须严格遵守使用规范。' },
+        { id: 'a2-2', code: 'A2-2', name: '校徽制图规范', nav: '制图规范', print: 19, type: '标准制图' },
+        { id: 'a2-3-1', code: 'A2-3-1', name: '校徽墨稿及反白稿', nav: '墨稿反白', print: 20, type: '墨稿 / 反白' },
+        { id: 'a2-3-2', code: 'A2-3-2', name: '校徽墨稿及反白稿', nav: '墨稿反白', print: 21, type: '墨稿 / 反白' }
+      ] }]
+    },
+    {
+      id: 'a3', code: 'A-3', name: '标准字', group: '标志系统',
+      summary: '标准字规范校名中文、英文标准字的方格制图、标准化制图及墨稿反白效果，并给出校训的释义与使用规范。本分区共 8 个条目。',
+      count: 8, printRange: '24–31', pdfRange: '13–16',
+      groups: [{ items: [
+        { id: 'a3-1', code: 'A3-1', name: '校名中文标准字及方格制图', nav: '中文方格制图', print: 24, type: '标准制图' },
+        { id: 'a3-2', code: 'A3-2', name: '校名中文标准字标准化制图', nav: '中文标准化制图', print: 25, type: '标准制图' },
+        { id: 'a3-3', code: 'A3-3', name: '校名中文标准字墨稿及反白效果', nav: '中文墨稿反白', print: 26, type: '墨稿 / 反白' },
+        { id: 'a3-4', code: 'A3-4', name: '校名中文标准字竖式方格制图及标准制图', nav: '中文竖式制图', print: 27, type: '标准制图' },
+        { id: 'a3-5', code: 'A3-5', name: '校名中文标准字竖式墨稿及反白效果', nav: '中文竖式墨稿反白', print: 28, type: '墨稿 / 反白' },
+        { id: 'a3-6', code: 'A3-6', name: '校名英文标准字横式方格制图及标准制图', nav: '英文横式制图', print: 29, type: '标准制图' },
+        { id: 'a3-7', code: 'A3-7', name: '校名英文标准字横式墨稿及反白效果', nav: '英文墨稿反白', print: 30, type: '墨稿 / 反白' },
+        { id: 'a3-8', code: 'A3-8', name: '校训释义及其使用规范', nav: '校训释义', print: 31, type: '释义',
+          lead: '校训释义：“唯实惟新”中的“唯、惟”相通，是“只有”“为、是”之意。“唯实”指严谨治学，体现了我党实事求是的思想路线。“惟新”是追求创新之意，体现了与时俱进的时代精神。“至诚致志”中的“至诚”指道德修养的最高境界，强调以诚相待，和谐共处。“致志”指聚精会神，含咏孕育，全力以赴，从而实现确立的志向和目标。<br>“唯实惟新，至诚致志”倡导严谨治学，坚持与时俱进，崇尚以德为先，强调全力以赴，体现了党的思想路线，弘扬了湖湘文化传统，彰显了现代大学精神，是过去几十年学校办学传统和校园文化的凝练，更是学校办学理念和精神风貌的体现。<br>使用要求：校训在单独使用时须采用汉字中规范的“魏碑体”，在文本中应用时适用本手册中的“专用字体”。色彩按规定的标准色及辅助色应用。' }
+      ] }]
+    },
+    {
+      id: 'a4', code: 'A-4', name: '标准色', group: '视觉要素',
+      summary: '标准色是学校视觉形象识别系统的重要要素之一，代表科技、创新、理性和希望。本分区规定学校标准色、辅助色、标准色阶、标志明度规范与色彩搭配专用表。',
+      count: 7, printRange: '34–40', pdfRange: '18–21',
+      groups: [{ items: [
+        { id: 'a4-1', code: 'A4-1', name: '学校标准色', nav: '标准色', print: 34, type: '色卡', custom: 'std',
+          lead: '标准色是学校视觉形象识别系统的重要要素之一。通过视觉传达产生强烈印象，达到色彩在视觉识别中的作用。学校专门配制天蓝色和深蓝色为标准色，代表科技、创新、理性和希望；同时，它又具有大气、高贵、厚重的气质。标准色不得更改，印刷及其他制作须以标准色彩系统为依据。' },
+        { id: 'a4-2', code: 'A4-2', name: '学校辅助色', nav: '辅助色', print: 35, type: '色卡', custom: 'aux',
+          lead: '为使学校形象统一而富有变化，特制定辅助色系列配合标准色彩的使用，增加色彩应用范围。选用橙色和红色为学校的主体辅助色，它明亮、热情、跳跃，象征着学校积极的精神风貌，主要用于各种自身传播媒介，如环境指示牌、办公用品、宣传媒介等。' },
+        { id: 'a4-3', code: 'A4-3', name: '学校标准色阶', nav: '标准色阶', print: 36, type: '色阶', custom: 'scale',
+          lead: '学校标准色阶按网点百分比由浅至深展开（之一、之二两页），用于规范标准色在不同层次与明暗过渡中的表现。',
+          figs: [
+            { p: 36, label: '学校标准色阶之一 · 印刷页 P36' },
+            { p: 37, label: '学校标准色阶之二 · 印刷页 P37' }
+          ] },
+        { id: 'a4-4', code: 'A4-4', name: '学校标志明度规范', nav: '明度规范', print: 38, type: '规范图',
+          lead: '标志明度规范规定标志在深浅不同的背景上应使用标准色稿还是反白稿，以手册给定的明度界限为准。' },
+        { id: 'a4-5', code: 'A4-5', name: '色彩搭配专用表', nav: '色彩搭配', print: 39, type: '搭配表', custom: 'mix',
+          lead: '色彩搭配专用表给出标准色与辅助色的组合方式及面积配比，供各类设计制作时对照使用（之一、之二两页）。',
+          figs: [
+            { p: 39, label: '色彩搭配专用表之一 · 印刷页 P39' },
+            { p: 40, label: '色彩搭配专用表之二 · 印刷页 P40' }
+          ] }
+      ] }]
+    },
+    {
+      id: 'a5', code: 'A-5', name: '辅助图形', group: '视觉要素',
+      summary: '辅助图形分为图饰、线饰与连续图形等，用于丰富传播媒介的视觉效果、统一学校视觉形象。本分区含辅助图形释义、制图与变化应用规范。',
+      count: 5, printRange: '42–46', pdfRange: '22–24',
+      groups: [{ items: [
+        { id: 'a5-1', code: 'A5-1', name: '图饰辅助图形', nav: '图饰图形', print: 42, type: '展示',
+          lead: '为了充实学校形象，在整体视觉形象要素的基础上设计了辅助图形，使其在实际应用中达到丰富视觉效果、统一视觉形象的双重作用。<br>图饰辅助图形取自主标志图形的基本特征，可根据具体传播媒介搭配运用。图饰辅助图形主要搭配线饰辅助图形使用，要根据实际情况需要，允许横向、竖向延伸，在搭配线饰辅助图形使用时可以延长或缩短。' },
+        { id: 'a5-2-1', code: 'A5-2-1', name: '线饰辅助图形', nav: '线饰图形', print: 43, type: '展示 / 制图' },
+        { id: 'a5-2-2', code: 'A5-2-2', name: '线饰辅助图形', nav: '线饰图形', print: 44, type: '展示 / 制图' },
+        { id: 'a5-3', code: 'A5-3', name: '线饰辅助图形变化应用规范', nav: '变化应用', print: 45, type: '应用规范' },
+        { id: 'a5-4', code: 'A5-4', name: '连续图形饰辅助图形', nav: '连续图形', print: 46, type: '展示' }
+      ] }]
+    },
+    {
+      id: 'a6', code: 'A-6', name: '专用字体', group: '视觉要素',
+      summary: '为使视觉形象更加统一，手册规定中文与英文印刷专用字体及其使用规范，所有传媒所用文字均应选用规定字体。',
+      count: 2, printRange: '48–49', pdfRange: '25',
+      groups: [{ items: [
+        { id: 'a6-1', code: 'A6-1', name: '中文专用字体', nav: '中文专用字体', print: 48, type: '字型样张',
+          lead: '为使视觉形象更加统一，所有传媒所用文字，均应选用以下规定字体。允许向右倾斜 10–20 度，允许长体 80%–90%，允许扁体 120%–130%。禁止使用其它字体，特殊表现（如节日、庆典设计）例外。同时，为求得运用方便，在刊物、媒体等内文及封面的排版上，若无相同字体时，可选择字形相近的字体替代使用。<br>除特殊要求外，使用的中文字体应为本手册所规定的字体，若无条件时，可选择不同种类的相同字体替代使用。' },
+        { id: 'a6-2', code: 'A6-2', name: '英文专用字体', nav: '英文专用字体', print: 49, type: '字型样张' }
+      ] }]
+    },
+    {
+      id: 'a7', code: 'A-7', name: '组合方式', group: '组合规范', grouped: true,
+      summary: '组合方式规定标志、校徽与中英文校名、下属机构名称、辅助图形及通讯信息的标准组合，共 22 个条目，按 8 组编排。组合中位置、距离与比例须严格按标准制图执行。',
+      count: 22, printRange: '52–73', pdfRange: '27–37',
+      groups: [
+        { id: 'a7-g1', no: '01', title: '中英文标准组合（横式 / 竖式）', short: '中英文标准组合', items: [
+          { id: 'a7-1', code: 'A7-1', name: '中英文标准组合 ①', print: 52 },
+          { id: 'a7-2', code: 'A7-2', name: '中英文标准组合 ②', print: 53 },
+          { id: 'a7-3', code: 'A7-3', name: '中英文标准组合 ③', print: 54 },
+          { id: 'a7-4', code: 'A7-4', name: '中英文标准组合 ④', print: 55 }
+        ] },
+        { id: 'a7-g2', no: '02', title: '标志 + 中文校名', short: '标志 + 中文校名', items: [
+          { id: 'a7-5-1', code: 'A7-5-1', name: '标志 + 中文校名 ①', print: 56 },
+          { id: 'a7-5-2', code: 'A7-5-2', name: '标志 + 中文校名 ②', print: 57 },
+          { id: 'a7-5-3', code: 'A7-5-3', name: '标志 + 中文校名 ③', print: 58 }
+        ] },
+        { id: 'a7-g3', no: '03', title: '标志 + 英文校名', short: '标志 + 英文校名', items: [
+          { id: 'a7-6-1', code: 'A7-6-1', name: '标志 + 英文校名 ①', print: 59 },
+          { id: 'a7-6-2', code: 'A7-6-2', name: '标志 + 英文校名 ②', print: 60 },
+          { id: 'a7-6-3', code: 'A7-6-3', name: '标志 + 英文校名 ③', print: 61 }
+        ] },
+        { id: 'a7-g4', no: '04', title: '标志 + 中英文校名', short: '标志 + 中英文校名', items: [
+          { id: 'a7-7-1', code: 'A7-7-1', name: '标志 + 中英文校名 ①', print: 62 },
+          { id: 'a7-7-2', code: 'A7-7-2', name: '标志 + 中英文校名 ②', print: 63 },
+          { id: 'a7-7-3', code: 'A7-7-3', name: '标志 + 中英文校名 ③', print: 64 }
+        ] },
+        { id: 'a7-g5', no: '05', title: '校徽 + 校名', short: '校徽 + 校名', items: [
+          { id: 'a7-8-1', code: 'A7-8-1', name: '校徽 + 校名 ①', print: 65 },
+          { id: 'a7-8-2', code: 'A7-8-2', name: '校徽 + 校名 ②', print: 66 },
+          { id: 'a7-8-3', code: 'A7-8-3', name: '校徽 + 校名 ③', print: 67 }
+        ] },
+        { id: 'a7-g6', no: '06', title: '分支下属机构（学院）名称组合', short: '学院名称组合', items: [
+          { id: 'a7-9-1', code: 'A7-9-1', name: '分支下属机构名称组合 ①', print: 68 },
+          { id: 'a7-9-2', code: 'A7-9-2', name: '分支下属机构名称组合 ②', print: 69 }
+        ] },
+        { id: 'a7-g7', no: '07', title: '标志 + 校名 + 辅助图形', short: '标志 + 校名 + 辅助图形', items: [
+          { id: 'a7-10-1', code: 'A7-10-1', name: '标志 + 校名 + 辅助图形 ①', print: 70 },
+          { id: 'a7-10-2', code: 'A7-10-2', name: '标志 + 校名 + 辅助图形 ②', print: 71 }
+        ] },
+        { id: 'a7-g8', no: '08', title: '标志 + 校名 + 通讯信息', short: '标志 + 校名 + 通讯信息', items: [
+          { id: 'a7-11-1', code: 'A7-11-1', name: '标志 + 校名 + 通讯信息 ①', print: 72 },
+          { id: 'a7-11-2', code: 'A7-11-2', name: '标志 + 校名 + 通讯信息 ②', print: 73 }
+        ] }
+      ]
+    },
+    {
+      id: 'a8', code: 'A-8', name: '禁用组合', group: '组合规范',
+      summary: '禁用组合以反例形式列出标志、校徽与标准字组合中被禁止的用法，供制作与传播时对照检查。使用手册规定的标准组合时，任何位置的移动、比例的改变、颜色的替换均须核对是否与禁例相符。',
+      count: 4, printRange: '76–79', pdfRange: '39–40',
+      groups: [{ items: [
+        { id: 'a8-1', code: 'A8-1', name: '禁用组合 一', nav: '禁例一', print: 76, type: '禁用示例', warn: true },
+        { id: 'a8-2', code: 'A8-2', name: '禁用组合 二', nav: '禁例二', print: 77, type: '禁用示例', warn: true },
+        { id: 'a8-3', code: 'A8-3', name: '禁用组合 三', nav: '禁例三', print: 78, type: '禁用示例', warn: true },
+        { id: 'a8-4', code: 'A8-4', name: '禁用组合 四', nav: '禁例四', print: 79, type: '禁用示例', warn: true }
+      ] }]
+    }
+  ];
+
+  var byId = {};
+  SECTIONS.forEach(function (s) { byId[s.id] = s; });
+
+  var GROUPS = [
+    { title: '标志系统', ids: ['a1', 'a2', 'a3'] },
+    { title: '视觉要素', ids: ['a4', 'a5', 'a6'] },
+    { title: '组合规范', ids: ['a7', 'a8'] }
+  ];
+
+  /* ---------------- A-4 custom blocks ---------------- */
+
+  var CUSTOM = {
+    std: function () {
+      return '' +
+      '<div class="color-cards">' +
+        '<div class="ccard">' +
+          '<div class="chip" style="background:#00A2E6"><span class="idx on-light">01 ｜ 天蓝色</span></div>' +
+          '<div class="cbody">' +
+            '<div class="cname-row"><span class="cname">天蓝色</span><span class="crole">主要用于标志</span></div>' +
+            '<div class="cvals">' +
+              '<div class="crow"><span class="k">HEX</span><span class="v">#00A2E6</span><button class="copy" type="button" data-copy="#00A2E6" data-label="HEX #00A2E6">复制</button></div>' +
+              '<div class="crow"><span class="k">RGB</span><span class="v">0 162 230</span><button class="copy" type="button" data-copy="0 162 230" data-label="RGB 0 162 230">复制</button></div>' +
+              '<div class="crow"><span class="k">CMYK</span><span class="v">90 5 0 0</span><button class="copy" type="button" data-copy="90 5 0 0" data-label="CMYK 90 5 0 0">复制</button></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ccard">' +
+          '<div class="chip" style="background:#003B90"><span class="idx on-dark">02 ｜ 深蓝色</span></div>' +
+          '<div class="cbody">' +
+            '<div class="cname-row"><span class="cname">深蓝色</span><span class="crole">用于标准字及环境色</span></div>' +
+            '<div class="cvals">' +
+              '<div class="crow"><span class="k">HEX</span><span class="v">#003B90</span><button class="copy" type="button" data-copy="#003B90" data-label="HEX #003B90">复制</button></div>' +
+              '<div class="crow"><span class="k">RGB</span><span class="v">0 59 144</span><button class="copy" type="button" data-copy="0 59 144" data-label="RGB 0 59 144">复制</button></div>' +
+              '<div class="crow"><span class="k">CMYK</span><span class="v">100 80 0 10</span><button class="copy" type="button" data-copy="100 80 0 10" data-label="CMYK 100 80 0 10">复制</button></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<p class="footnote">注：色值取自手册 A4-1 标注的印刷四色值与网页显示色值；印刷及成品制作请以 CMYK 为准。点击「复制」可复制对应色值，点击右上角「手册原页」可核对页面。</p>';
+    },
+    aux: function () {
+      var others = [
+        ['linear-gradient(90deg,#9DDDF6,#E8F8FE)', 'C50 M0 Y0 K0'],
+        ['linear-gradient(90deg,#1D5FC4,#8FBFEA)', 'C90 M60 Y0 K0'],
+        ['linear-gradient(90deg,#FFE44D,#FFF7C2)', 'C0 M10 Y100 K0'],
+        ['linear-gradient(90deg,#0FA58B,#8FE0CF)', 'C100 M0 Y50 K0'],
+        ['linear-gradient(90deg,#9E36B0,#DDB1E4)', 'C50 M100 Y0 K0'],
+        ['linear-gradient(90deg,#86C43B,#D3EBA4)', 'C50 M0 Y100 K0'],
+        ['linear-gradient(90deg,#C98A5E,#E7C4A8)', 'C0 M40 Y60 K20'],
+        ['linear-gradient(90deg,#0E0E0E,#707070)', 'C0 M0 Y0 K100'],
+        ['linear-gradient(90deg,#A88C2A,#D2BD72)', '金 C36 M48 Y100 K0'],
+        ['linear-gradient(90deg,#B4BAC2,#E4E8EC)', '银 C10 M0 Y0 K30']
+      ].map(function (o) {
+        return '<div class="aux-chip"><div class="c" style="background:' + o[0] + '"></div><div class="t">' + o[1] + '</div></div>';
+      }).join('');
+
+      return '' +
+      '<div class="aux-primary">' +
+        '<div class="aux">' +
+          '<div class="stack">' +
+            '<div style="background:#F6AD3C;color:rgba(92,52,0,.88)">100%</div>' +
+            '<div style="background:#F6D29A;color:rgba(92,52,0,.88)">50%</div>' +
+          '</div>' +
+          '<div class="tbody">' +
+            '<div class="nm">橙色</div>' +
+            '<p class="role">主体辅助色 ｜ 明亮、热情、跳跃，用于环境指示牌、办公用品、宣传媒介等。</p>' +
+            '<div class="cmyk">C0 M40 Y80 K0</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="aux">' +
+          '<div class="stack">' +
+            '<div style="background:#B60005;color:rgba(255,255,255,.95)">100%</div>' +
+            '<div style="background:#D67C7E;color:rgba(255,255,255,.95)">50%</div>' +
+          '</div>' +
+          '<div class="tbody">' +
+            '<div class="nm">红色</div>' +
+            '<p class="role">主体辅助色 ｜ 象征学校积极的精神风貌，用于各类自身传播媒介。</p>' +
+            '<div class="cmyk">C0 M100 Y100 K30</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sub-title"><span>其他辅助色</span><span>可广泛用于各种色彩环境，并搭配成冷、暖和中性的色调</span></div>' +
+      '<div class="aux-grid">' + others + '</div>' +
+      '<p class="footnote">注：橙色、红色及其 50% 色阶为 100% 与 50% 两级；其他辅助色在手册中以渐变色条呈现，本页色块为示意，正式页面以手册原页图为准。</p>';
+    }
+  };
+
+  /* ---------------- html builders ---------------- */
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function pageImg(p) {
+    return IMG + 'p' + p + '.jpg';
+  }
+
+  function sideHTML(activeId) {
+    return '<div class="side-title">基础规范 · 八大分区</div>' +
+      GROUPS.map(function (g) {
+        return '<div class="side-group"><div class="g">' + g.title + '</div>' +
+          g.ids.map(function (id) {
+            var s = byId[id];
+            var act = id === activeId ? ' class="active" aria-current="page"' : '';
+            return '<a href="#/' + id + '"' + act + '><span class="c">' + s.code + '</span>' + s.name + '</a>';
+          }).join('') + '</div>';
+      }).join('') +
+      '<div class="side-dl"><button type="button" class="sidelink" data-pdf>下载原版手册 PDF ↓</button></div>';
+  }
+
+  function chipsHTML(sec) {
+    if (sec.grouped) {
+      return sec.groups.map(function (g) {
+        return '<a class="toc-chip" data-chip="' + g.id + '" href="#/' + sec.id + '/' + g.id + '">' + g.no + ' ' + g.short + '</a>';
+      }).join('');
+    }
+    return sec.groups[0].items.map(function (it) {
+      return '<a class="toc-chip" data-chip="' + it.id + '" href="#/' + sec.id + '/' + it.id + '">' + it.code + ' ' + (it.nav || it.name) + '</a>';
+    }).join('');
+  }
+
+  function figHTML(it) {
+    var src = pageImg(it.print);
+    var cap = it.code + ' ' + it.name + ' · 手册印刷页 P' + it.print;
+    return '' +
+      '<figure class="page-fig">' +
+        '<button class="fig-btn" type="button" data-img="' + src + '" data-cap="' + cap + '" aria-label="放大查看 ' + esc(it.code + ' ' + it.name) + '">' +
+          '<img src="' + src + '" alt="' + esc(it.code + ' ' + it.name) + '，手册印刷页 P' + it.print + '" width="1200" height="1697" loading="lazy">' +
+          '<span class="zoom">＋ 放大查阅</span>' +
+        '</button>' +
+        '<figcaption>手册原页 ｜ 印刷页 P' + it.print + ' ｜ 点击图片可放大对照</figcaption>' +
+      '</figure>';
+  }
+
+  function pairFigHTML(it) {
+    return '<div class="fig-pair">' + it.figs.map(function (f) {
+      var src = pageImg(f.p);
+      return '' +
+        '<figure>' +
+          '<button class="fig-btn" type="button" data-img="' + src + '" data-cap="' + f.label + '" aria-label="放大查看 ' + it.name + '，' + f.label + '">' +
+            '<img src="' + src + '" alt="' + esc(it.name + '，' + f.label) + '" width="1200" height="1697" loading="lazy">' +
+            '<span class="zoom">＋ 放大查阅</span>' +
+          '</button>' +
+          '<figcaption>' + f.label + ' ｜ 点击图片可放大</figcaption>' +
+        '</figure>';
+    }).join('') + '</div>';
+  }
+
+  function itemHTML(sec, it) {
+    var src = pageImg(it.print);
+    var srcCap = it.code + ' ' + it.name + ' · 手册印刷页 P' + it.print;
+    var body = '';
+    if (it.custom && CUSTOM[it.custom]) {
+      body = CUSTOM[it.custom]();
+    } else if (it.figs) {
+      body = pairFigHTML(it);
+    } else {
+      body = figHTML(it);
+    }
+    return '' +
+      '<section class="spec-block" id="' + it.id + '">' +
+        '<div class="spec-head">' +
+          '<span class="no">' + it.code + '</span>' +
+          '<h2>' + it.name + '</h2>' +
+          '<button class="src" type="button" data-img="' + src + '" data-cap="' + srcCap + '">手册原页 P' + it.print + ' ↗</button>' +
+        '</div>' +
+        (it.lead ? '<p class="spec-lead">' + it.lead + '</p>' : '') +
+        '<div class="meta-row">' +
+          '<span class="pill' + (it.warn ? ' pill-warn' : '') + '">' + it.type + '</span>' +
+          '<span class="m">手册印刷页 P' + it.print + '</span>' +
+        '</div>' +
+        body +
+      '</section>';
+  }
+
+  function a7CardHTML(it) {
+    var src = pageImg(it.print);
+    var cap = it.code + ' ' + it.name + ' · 手册印刷页 P' + it.print;
+    return '' +
+      '<figure class="a7-card" id="' + it.id + '">' +
+        '<button class="fig-btn" type="button" data-img="' + src + '" data-cap="' + cap + '" aria-label="放大查看 ' + esc(it.code + ' ' + it.name) + '">' +
+          '<img src="' + src + '" alt="' + esc(it.code + ' ' + it.name) + '，手册印刷页 P' + it.print + '" width="1200" height="1697" loading="lazy">' +
+          '<span class="zoom">＋ 放大查阅</span>' +
+        '</button>' +
+        '<figcaption><b>' + it.code + '</b><span>' + it.name + '</span></figcaption>' +
+      '</figure>';
+  }
+
+  function blocksHTML(sec) {
+    if (sec.grouped) {
+      return sec.groups.map(function (g) {
+        return '' +
+          '<div class="a7-group">' +
+            '<div class="group-head" id="' + g.id + '">' +
+              '<span class="gh-idx">' + g.no + '</span>' +
+              '<h3>' + g.title + '</h3>' +
+              '<span class="gh-meta">' + g.items.length + ' 个条目</span>' +
+            '</div>' +
+            '<div class="a7-grid">' + g.items.map(a7CardHTML).join('') + '</div>' +
+          '</div>';
+      }).join('');
+    }
+    return sec.groups[0].items.map(function (it) { return itemHTML(sec, it); }).join('');
+  }
+
+  function renderDetail(sec) {
+    var idx = SECTIONS.indexOf(sec);
+    var prev = SECTIONS[idx - 1];
+    var next = SECTIONS[idx + 1];
+    var el = document.getElementById('view-detail');
+
+    el.innerHTML = '' +
+      '<section class="pagehead">' +
+        '<div class="watermark">A</div>' +
+        '<div class="container">' +
+          '<nav class="breadcrumb" aria-label="面包屑">' +
+            '<a href="#/">首页</a><span class="sep">/</span>' +
+            '<a href="#/sections">基础规范</a><span class="sep">/</span>' +
+            '<span class="cur">' + sec.code + ' ' + sec.name + '</span>' +
+          '</nav>' +
+          '<div class="pagehead-row">' +
+            '<div>' +
+              '<div class="kicker">' + sec.code + '</div>' +
+              '<h1>' + sec.name + '</h1>' +
+              '<p class="summary">' + sec.summary + '</p>' +
+              '<div class="pmeta"><b>' + sec.count + '</b> 个规范条目 ｜ 手册印刷页 <b>' + sec.printRange + '</b> ｜ PDF 第 ' + sec.pdfRange + ' 页</div>' +
+            '</div>' +
+            '<div class="head-actions"><button type="button" class="btn btn-ghost" data-pdf>下载原版手册</button></div>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+      '<div class="container">' +
+        '<div class="detail-layout">' +
+          '<aside class="side" aria-label="分区导航">' + sideHTML(sec.id) + '</aside>' +
+          '<div class="detail-main">' +
+            '<div class="toc-bar"><span class="lbl">本页条目</span>' + chipsHTML(sec) + '</div>' +
+            (sec.id === 'a4' ? '' : '<div class="demo-note"><b>演示说明</b><span>本分区条目按手册目录逐条列出，配图为手册原页切片（可点击放大）；条目释义正文将在精编阶段补充。</span></div>') +
+            blocksHTML(sec) +
+            '<nav class="pager" aria-label="分区切换">' +
+              (prev
+                ? '<a href="#/' + prev.id + '"><div class="t">← 上一分区</div><div class="n">' + prev.code + ' ' + prev.name + '</div></a>'
+                : '<a href="#/"><div class="t">← 返回</div><div class="n">首页导览</div></a>') +
+              (next
+                ? '<a href="#/' + next.id + '" class="next"><div class="t">下一分区 →</div><div class="n">' + next.code + ' ' + next.name + '</div></a>'
+                : '<a href="#/" class="next"><div class="t">回到 →</div><div class="n">首页导览</div></a>') +
+            '</nav>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ---------------- router ---------------- */
+
+  var curPage = null;
+
+  function setActive(id) {
+    var homeLink = document.getElementById('navHome');
+    var dropBtn = document.getElementById('dropBtn');
+    homeLink.classList.toggle('active', id === 'home');
+    dropBtn.classList.toggle('active', id !== 'home');
+    document.querySelectorAll('#dropMenu a[data-sec]').forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('data-sec') === id);
+    });
+  }
+
+  function scrollToAnchor(sec, anchor) {
+    var view = document.getElementById('view-detail');
+    var chips = view.querySelectorAll('.toc-chip');
+    chips.forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-chip') === anchor); });
+    if (!anchor) {
+      if (chips.length) chips[0].classList.add('active');
+      window.scrollTo(0, 0);
+      return;
+    }
+    var t = document.getElementById(anchor);
+    if (t) {
+      t.scrollIntoView({ block: 'start' });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function route() {
+    var raw = location.hash.replace(/^#\/?/, '');
+    var parts = raw.split('/').filter(function (x) { return x !== ''; });
+    var page = parts[0] || 'home';
+    var anchor = parts[1] || '';
+    var home = document.getElementById('view-home');
+    var detail = document.getElementById('view-detail');
+
+    if (page === 'sections') {
+      page = 'home';
+      anchor = 'sections';
+    } else if (page === 'home') {
+      anchor = '';
+    }
+
+    if (page === 'home') {
+      curPage = 'home';
+      detail.hidden = true;
+      detail.innerHTML = '';
+      home.hidden = false;
+      setActive('home');
+      document.title = '湖南科技大学 · 视觉形象识别系统';
+      if (anchor === 'sections') {
+        document.getElementById('sections').scrollIntoView({ block: 'start' });
+      } else {
+        window.scrollTo(0, 0);
+      }
+    } else {
+      var sec = byId[page];
+      if (!sec) {
+        location.replace('#/');
+        return;
+      }
+      if (curPage !== sec.id) {
+        curPage = sec.id;
+        renderDetail(sec);
+        home.hidden = true;
+        detail.hidden = false;
+        setActive(sec.id);
+        document.title = sec.code + ' ' + sec.name + ' · 湖南科技大学视觉形象识别系统';
+        window.scrollTo(0, 0);
+      }
+      scrollToAnchor(sec, anchor);
+    }
+    closeDrop();
+  }
+
+  /* ---------------- dropdown ---------------- */
+
+  function closeDrop() {
+    document.getElementById('navDrop').classList.remove('open');
+    document.getElementById('dropBtn').setAttribute('aria-expanded', 'false');
+  }
+
+  /* ---------------- lightbox ---------------- */
+
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lbImg');
+  var lbCap = document.getElementById('lbCap');
+
+  function openLightbox(src, cap) {
+    lbImg.src = src;
+    lbImg.alt = cap || '手册原页大图';
+    lbCap.textContent = cap || '';
+    lb.hidden = false;
+    document.body.style.overflow = 'hidden';
+    document.querySelector('[data-lb-close]').focus();
+  }
+
+  function closeLightbox() {
+    lb.hidden = true;
+    lbImg.src = '';
+    document.body.style.overflow = '';
+  }
+
+  /* ---------------- pdf modal ---------------- */
+
+  var modal = document.getElementById('pdfModal');
+  document.getElementById('pdfPath').textContent = PDF_PATH;
+
+  function openModal() {
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    document.getElementById('copyPdfBtn').focus();
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  /* ---------------- toast / copy ---------------- */
+
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function copyText(text, label) {
+    function ok() { toast('已复制 ' + label); }
+    function fail() { toast('复制失败，请手动复制：' + text); }
+    // 本地 file:// 环境下 execCommand 最稳妥；失败时再尝试 Clipboard API
+    if (legacyCopy(text)) { ok(); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok).catch(fail);
+    } else {
+      fail();
+    }
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var done = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return done;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ---------------- global events ---------------- */
+
+  document.addEventListener('click', function (e) {
+    var t;
+
+    if ((t = e.target.closest('[data-pdf]'))) {
+      e.preventDefault();
+      openModal();
+      return;
+    }
+
+    if ((t = e.target.closest('[data-img]'))) {
+      e.preventDefault();
+      openLightbox(t.getAttribute('data-img'), t.getAttribute('data-cap'));
+      return;
+    }
+
+    if ((t = e.target.closest('[data-copy]'))) {
+      e.preventDefault();
+      copyText(t.getAttribute('data-copy'), t.getAttribute('data-label') || t.getAttribute('data-copy'));
+      return;
+    }
+
+    if (e.target.closest('[data-lb-close]') || e.target === lb) {
+      closeLightbox();
+      return;
+    }
+
+    if ((t = e.target.closest('[data-m-close]')) || e.target === modal) {
+      closeModal();
+      return;
+    }
+
+    if ((t = e.target.closest('#dropBtn'))) {
+      var drop = document.getElementById('navDrop');
+      var open = drop.classList.toggle('open');
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+      return;
+    }
+
+    if (!e.target.closest('#navDrop')) closeDrop();
+
+    // 点击指向当前 hash 的链接（如已在该页再点“首页”）时，手动平滑滚动
+    var a = e.target.closest('a[href^="#/"]');
+    if (a && a.getAttribute('href') === location.hash) {
+      var id = a.getAttribute('href').replace(/^#\//, '').split('/')[1];
+      if (id) {
+        var target = document.getElementById(id);
+        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      } else if (location.hash === '#/' || location.hash === '' || a.getAttribute('href') === '#/sections') {
+        e.preventDefault();
+        if (a.getAttribute('href') === '#/sections') {
+          document.getElementById('sections').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    }
+  });
+
+  document.getElementById('copyPdfBtn').addEventListener('click', function () {
+    copyText(PDF_PATH, '原版手册文件路径');
+  });
+
+  document.getElementById('openPdfBtn').addEventListener('click', function () {
+    window.open(PDF_URL, '_blank', 'noopener');
+    toast('若未打开，请先复制路径后在本地打开');
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!lb.hidden) closeLightbox();
+      if (!modal.hidden) closeModal();
+      closeDrop();
+    }
+  });
+
+  window.addEventListener('hashchange', route);
+
+  if (!location.hash) location.replace('#/');
+  route();
+})();
+</script>
+</body>
+</html>
